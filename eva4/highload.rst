@@ -57,6 +57,54 @@ core/service launchers start output warning messages into logs.
 The default value of *mem_warn* parameter is 192 MiB (201 326 592 bytes),
 multiplied by the number of workers set.
 
+.. _eva4_allocator_stats:
+
+Allocator statistics
+--------------------
+
+To investigate high memory usage, query the allocator of the affected process.
+For example, the following commands query the node core and the file manager
+service separately:
+
+.. code:: shell
+
+    eva -J svc call eva.core allocator.stats
+    eva -J svc call eva.filemgr.main allocator.stats
+
+Example response from a process using mimalloc:
+
+.. code:: json
+
+    {
+        "kind": "mimalloc",
+        "stats": {
+            "allocated": 838860800,
+            "committed": 1073741824,
+            "peak_committed": 1610612736,
+            "reserved": 2147483648,
+            "peak_reserved": 3221225472
+        }
+    }
+
+All sizes are in bytes. The available counters depend on the allocator build.
+
+* ``allocated``: memory in live allocations, as reported by the allocator.
+* ``committed``: memory currently committed by the allocator, including
+  memory it may reuse for future allocations.
+* ``reserved``: virtual address space currently reserved by the allocator.
+* ``peak_committed`` and ``peak_reserved``: the highest recorded values of
+  ``committed`` and ``reserved``, respectively.
+
+Compare several snapshots with the resident set size (RSS) of the **same
+process** before, during and after a load spike. RSS measures resident pages
+across the process, not just memory managed by the allocator.
+
+If ``allocated`` returns to its baseline while ``committed`` and RSS remain high,
+the allocator may be retaining memory for reuse. If ``allocated`` keeps growing
+across repeated cycles of comparable load, investigate which objects remain
+live. A single snapshot cannot establish a memory leak. Counters may lag
+behind activity in other threads.
+
 Crash tests
 ===========
 

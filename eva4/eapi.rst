@@ -112,6 +112,23 @@ are automatically considered as failed and are restarted.
 A service must react to "stop" command. When called, it has shutdown_time to
 stop, otherwise it is forcibly killed.
 
+.. _eva4_eapi_allocator_stats:
+
+allocator.stats
+---------------
+
+The node core and services can optionally expose ``allocator.stats``. This
+read-only method takes no parameters. Send an empty payload, not an empty map.
+If the method is not supported, the call returns "Method not found" (-32601).
+
+The result is a map with two fields:
+
+* ``kind``: allocator name (string), e.g. ``mimalloc``.
+* ``stats``: a map of metric names (strings) to unsigned 64-bit integers.
+  Unavailable metrics are omitted. A missing metric does not mean zero.
+
+See :ref:`eva4_allocator_stats` for CLI examples and metric definitions.
+
 .. _eva4_eapi_metadata:
 
 Metadata format
